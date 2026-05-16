@@ -1,0 +1,523 @@
+RAPPORT — PROJET IA : RÉSOLUTION DE PROBLÈMES PAR GRAPHES D’ÉTATS
+
+1. Introduction
+
+Ce projet a pour objectif de résoudre plusieurs problèmes classiques à l’aide de graphes d’états.
+
+Un graphe d’états permet de représenter un problème sous forme de nœuds et d’arcs. Chaque nœud représente un état possible du problème. Chaque arc représente une transition valide entre deux états. Une solution correspond alors à un chemin allant de l’état initial vers l’état final.
+
+Dans ce projet, trois problèmes principaux ont été modélisés :
+
+- le problème du Loup, de la Chèvre et de la Salade ;
+- le problème des seaux de Die Hard ;
+- le problème des Missionnaires et des Cannibales.
+
+Un problème supplémentaire, celui des Maris jaloux, a aussi été traité pour tester la généricité des scripts.
+
+Le projet contient également des programmes permettant de convertir des fichiers XML en graphes DOT, de convertir des graphes DOT en fichiers XML, et d’afficher une solution dans le graphe en colorant le chemin correspondant.
+
+Une partie LLM a aussi été réalisée. Elle consiste à écrire des prompts capables de générer une table de transitions à partir de la description d’un problème. La sortie du LLM est ensuite utilisée pour produire automatiquement un fichier XML, un fichier DOT et une image du graphe contenant une solution mise en évidence.
+
+
+2. Organisation générale du projet
+
+Le projet est organisé en plusieurs dossiers.
+
+Chaque problème possède son propre dossier contenant ses fichiers XML, DOT, graphes générés et scripts spécifiques.
+
+Les scripts communs se trouvent dans le dossier src/. Ils permettent d’effectuer les conversions XML vers DOT, DOT vers XML, de mettre en évidence une solution, et de traiter les sorties générées par un LLM.
+
+Le dossier Prompts/ contient les prompts utilisés pour demander au LLM de produire des tables de transitions.
+
+Le dossier llm_outputs/ contient les réponses du LLM ainsi que les fichiers générés automatiquement à partir de ces réponses.
+
+Les fichiers exécutables, les fichiers .jar, les fichiers .class et les dossiers temporaires comme __pycache__ ne sont pas inclus dans le rendu final.
+
+
+3. Format de modélisation utilisé
+
+Pour chaque problème, on définit :
+
+- les variables qui représentent un état ;
+- le domaine de chaque variable ;
+- l’état initial ;
+- l’état final ;
+- les contraintes de validité ;
+- les actions possibles ;
+- la table des transitions.
+
+Une transition est représentée par un état source et un état cible.
+
+Dans le format XML utilisé, une transition est écrite sous la forme d’une ligne contenant les valeurs de l’état source suivies des valeurs de l’état cible.
+
+Par exemple, pour un état à quatre variables :
+
+0000 -> 1010
+
+devient dans le fichier XML :
+
+<data>0 0 0 0 1 0 1 0</data>
+
+Les quatre premières valeurs représentent l’état courant, et les quatre dernières représentent l’état suivant.
+
+Le fichier DOT permet ensuite de représenter visuellement le graphe d’états. Chaque état devient un nœud et chaque transition devient un arc.
+
+
+4. Problème du Loup, de la Chèvre et de la Salade
+
+4.1 Présentation du problème
+
+Un fermier doit faire traverser une rivière à un loup, une chèvre et une salade. Le bateau peut transporter le fermier seul ou le fermier avec un seul élément.
+
+Les contraintes sont les suivantes :
+
+- le loup ne doit jamais rester seul avec la chèvre sans le fermier ;
+- la chèvre ne doit jamais rester seule avec la salade sans le fermier.
+
+L’objectif est de faire passer tout le monde de la rive de départ vers la rive d’arrivée.
+
+
+4.2 Modélisation
+
+Un état est représenté par quatre variables :
+
+F L C S
+
+Avec :
+
+- F : fermier et bateau ;
+- L : loup ;
+- C : chèvre ;
+- S : salade.
+
+La convention utilisée est :
+
+0 = rive de départ
+1 = rive d’arrivée
+
+L’état initial est donc :
+
+0000
+
+L’état final est :
+
+1111
+
+
+4.3 Contraintes de validité
+
+Un état est invalide si le loup et la chèvre sont ensemble sans le fermier :
+
+L = C et F != C
+
+Un état est aussi invalide si la chèvre et la salade sont ensemble sans le fermier :
+
+C = S et F != C
+
+Seuls les états qui respectent ces contraintes sont conservés.
+
+
+4.4 Actions possibles
+
+À chaque transition, le fermier change obligatoirement de rive.
+
+Il peut traverser :
+
+- seul ;
+- avec le loup si le loup est du même côté que lui ;
+- avec la chèvre si la chèvre est du même côté que lui ;
+- avec la salade si la salade est du même côté que lui.
+
+Après chaque action, l’état obtenu est vérifié. Si l’état viole une contrainte, la transition est rejetée.
+
+
+4.5 Solution
+
+Une solution valide est :
+
+0000 -> 1010 -> 0010 -> 1110 -> 0100 -> 1101 -> 0101 -> 1111
+
+Interprétation :
+
+1. le fermier traverse avec la chèvre ;
+2. le fermier revient seul ;
+3. le fermier traverse avec le loup ;
+4. le fermier revient avec la chèvre ;
+5. le fermier traverse avec la salade ;
+6. le fermier revient seul ;
+7. le fermier traverse avec la chèvre.
+
+Le graphe complet est généré en DOT, puis une solution est affichée dans un graphe où les arcs du chemin solution sont colorés en rouge.
+
+
+5. Problème des seaux de Die Hard
+
+5.1 Présentation du problème
+
+On dispose de deux seaux :
+
+- un seau de 3 litres ;
+- un seau de 5 litres.
+
+L’objectif est d’obtenir exactement 4 litres dans le seau de 5 litres.
+
+Les actions autorisées sont :
+
+- remplir le seau de 3 litres ;
+- remplir le seau de 5 litres ;
+- vider le seau de 3 litres ;
+- vider le seau de 5 litres ;
+- verser le seau de 3 litres dans le seau de 5 litres ;
+- verser le seau de 5 litres dans le seau de 3 litres.
+
+Lorsqu’on verse un seau dans l’autre, le versement continue jusqu’à ce que le premier seau soit vide ou que le deuxième soit plein.
+
+
+5.2 Modélisation
+
+Un état est représenté par deux variables :
+
+S3 S5
+
+Avec :
+
+- S3 : quantité d’eau dans le seau de 3 litres ;
+- S5 : quantité d’eau dans le seau de 5 litres.
+
+Les domaines sont :
+
+S3 appartient à {0,1,2,3}
+S5 appartient à {0,1,2,3,4,5}
+
+L’état initial est :
+
+00
+
+Cela signifie que les deux seaux sont vides.
+
+L’objectif réel est :
+
+S5 = 4
+
+Comme le solveur utilise un état final précis, l’état final choisi est :
+
+34
+
+Cet état vérifie bien l’objectif, car le seau de 5 litres contient 4 litres.
+
+
+5.3 Génération des transitions
+
+Le générateur calcule les états atteignables depuis l’état initial 00.
+
+Pour chaque état, il applique les six actions possibles :
+
+- remplir S3 ;
+- remplir S5 ;
+- vider S3 ;
+- vider S5 ;
+- verser S3 dans S5 ;
+- verser S5 dans S3.
+
+Les états qui ne sont pas atteignables depuis 00 ne sont pas conservés. Cela permet d’éviter de générer un graphe inutilement grand contenant des états théoriques mais jamais atteints dans la résolution.
+
+
+5.4 Solution
+
+Une solution optimale est :
+
+00 -> 05 -> 32 -> 02 -> 20 -> 25 -> 34
+
+Interprétation :
+
+1. remplir le seau de 5 litres ;
+2. verser le seau de 5 litres dans le seau de 3 litres ;
+3. vider le seau de 3 litres ;
+4. verser les 2 litres restants du seau de 5 litres dans le seau de 3 litres ;
+5. remplir le seau de 5 litres ;
+6. verser le seau de 5 litres dans le seau de 3 litres jusqu’à remplir ce dernier.
+
+À la fin, l’état est 34, donc le seau de 5 litres contient bien 4 litres.
+
+
+6. Problème des Missionnaires et Cannibales
+
+6.1 Présentation du problème
+
+Sur une rive se trouvent 5 missionnaires et 5 cannibales. Ils disposent d’un bateau pouvant transporter au maximum 3 personnes.
+
+Le bateau ne peut pas traverser vide.
+
+La contrainte de sécurité est la suivante : si les cannibales sont plus nombreux que les missionnaires sur une rive ou dans le bateau, les missionnaires sont dévorés.
+
+L’objectif est de faire traverser tout le monde en sécurité.
+
+
+6.2 Modélisation
+
+Un état est représenté par trois variables :
+
+M C B
+
+Avec :
+
+- M : nombre de missionnaires arrivés sur la rive d’arrivée ;
+- C : nombre de cannibales arrivés sur la rive d’arrivée ;
+- B : position du bateau.
+
+La convention pour le bateau est :
+
+B = 0 : bateau sur la rive de départ
+B = 1 : bateau sur la rive d’arrivée
+
+L’état initial est :
+
+000
+
+Cela signifie que personne n’a encore traversé et que le bateau est sur la rive de départ.
+
+L’état final est :
+
+551
+
+Cela signifie que les 5 missionnaires, les 5 cannibales et le bateau sont sur la rive d’arrivée.
+
+
+6.3 Contraintes de validité
+
+Pour chaque état, on vérifie la sécurité sur les deux rives.
+
+Sur une rive, l’état est valide si :
+
+M = 0 ou M >= C
+
+Cela signifie que s’il y a des missionnaires sur une rive, ils doivent être au moins aussi nombreux que les cannibales.
+
+La même règle est appliquée au contenu du bateau : si des missionnaires sont dans le bateau, ils doivent être au moins aussi nombreux que les cannibales.
+
+
+6.4 Actions possibles
+
+Le bateau peut transporter entre 1 et 3 personnes.
+
+Chaque traversée est décrite par :
+
+dm missionnaires et dc cannibales
+
+avec :
+
+1 <= dm + dc <= 3
+
+Le bateau ne peut jamais traverser vide.
+
+Si le bateau part de la rive de départ, les personnes transportées sont ajoutées à la rive d’arrivée. Si le bateau revient, elles sont retirées de la rive d’arrivée.
+
+Après chaque traversée, on vérifie que les deux rives restent sûres.
+
+
+6.5 Solution
+
+Une solution valide est :
+
+000 -> 021 -> 010 -> 041 -> 030 -> 331 -> 220 -> 521 -> 510 -> 531 -> 520 -> 551
+
+Interprétation :
+
+1. deux cannibales traversent ;
+2. un cannibale revient ;
+3. trois cannibales traversent ;
+4. un cannibale revient ;
+5. trois missionnaires traversent ;
+6. un missionnaire et un cannibale reviennent ;
+7. trois missionnaires traversent ;
+8. un cannibale revient ;
+9. deux cannibales traversent ;
+10. un cannibale revient ;
+11. trois cannibales traversent.
+
+À la fin, l’état 551 est atteint.
+
+
+7. Exemple supplémentaire : Maris jaloux
+
+Le problème des Maris jaloux a été ajouté comme exemple supplémentaire. Il ne remplace pas les problèmes principaux demandés, mais il permet de tester la généricité des scripts.
+
+Deux couples mariés doivent traverser une rivière avec un bateau pouvant transporter une ou deux personnes. La contrainte est qu’aucune femme ne doit se retrouver avec un autre homme si son mari n’est pas présent sur la même rive.
+
+Un état est représenté par :
+
+H1 W1 H2 W2 B
+
+Avec :
+
+- H1 : mari du premier couple ;
+- W1 : femme du premier couple ;
+- H2 : mari du deuxième couple ;
+- W2 : femme du deuxième couple ;
+- B : bateau.
+
+La convention utilisée est :
+
+0 = rive de départ
+1 = rive d’arrivée
+
+L’état initial est :
+
+00000
+
+L’état final est :
+
+11111
+
+Ce problème a été utilisé pour vérifier que les scripts de génération XML, de conversion DOT et d’affichage des solutions fonctionnent sur un autre problème de traversée.
+
+
+8. Conversion XML vers DOT
+
+Le script xml_to_dot.py permet de convertir un fichier XML en graphe DOT.
+
+Le programme lit la matrice :
+
+<valmatrix id="transitions">
+
+Chaque ligne <data> contient un état source suivi d’un état cible.
+
+Le script sépare chaque ligne en deux parties :
+
+- la première moitié correspond à l’état source ;
+- la deuxième moitié correspond à l’état cible.
+
+Chaque transition est ensuite écrite dans le fichier DOT sous la forme :
+
+"source" -> "target";
+
+Le fichier DOT obtenu permet de visualiser le graphe complet des états.
+
+
+9. Conversion DOT vers XML
+
+Le script dot_to_xml.py effectue l’opération inverse.
+
+Il lit les arcs d’un fichier DOT, par exemple :
+
+"0000" -> "1010";
+
+Puis il reconstruit une table de transitions XML.
+
+Si le DOT ne contient pas les noms des variables, le script utilise des noms génériques comme X1, X2, etc. L’état initial et l’état final peuvent être passés en argument à la commande.
+
+Cette partie répond à la demande de pouvoir établir un lien dans les deux sens entre les graphes DOT et les tables de transitions XML.
+
+
+10. Affichage des solutions
+
+Le script highlight_solution.py permet d’afficher une solution dans un graphe.
+
+Le principe est le suivant :
+
+- le graphe complet est conservé ;
+- les arcs qui ne font pas partie de la solution restent noirs ;
+- les arcs de la solution sont colorés en rouge ;
+- un fichier DOT séparé est généré pour chaque solution affichée.
+
+Cette méthode respecte la contrainte de ne pas afficher toutes les solutions sur un même graphe.
+
+Par exemple, pour le problème Loup-Chèvre-Salade, le chemin :
+
+0000 -> 1010 -> 0010 -> 1110 -> 0100 -> 1101 -> 0101 -> 1111
+
+est affiché dans un graphe complet où seuls les arcs de ce chemin sont rouges.
+
+
+11. Partie LLM et prompts
+
+Une partie du projet consiste à définir des prompts permettant à un LLM de générer une table de transitions à partir d’un énoncé de problème.
+
+L’intégration directe d’un LLM par API n’est pas nécessaire. Les prompts sont donnés au LLM manuellement, puis la sortie obtenue est sauvegardée dans un fichier texte.
+
+Les prompts demandent au LLM de produire une réponse structurée avec les sections suivantes :
+
+VARIABLES
+DOMAINS
+INITIAL
+FINAL
+TRANSITIONS
+OPTIMAL_SOLUTION
+
+La section TRANSITIONS contient la table des transitions générée par le LLM.
+
+La section OPTIMAL_SOLUTION contient une solution optimale, c’est-à-dire un chemin de l’état initial vers l’état final avec un nombre minimal de transitions.
+
+Les prompts imposent aussi des règles strictes :
+
+- pas d’accolades ;
+- pas de virgules ;
+- pas de Markdown ;
+- états écrits sans espaces ;
+- transitions écrites sous la forme source -> cible ;
+- la solution optimale doit utiliser uniquement des transitions présentes dans la table.
+
+
+12. Automatisation à partir de la sortie LLM
+
+Le script llm_output_to_xml_dot.py permet d’automatiser le traitement de la sortie du LLM.
+
+Il prend en entrée un fichier texte contenant la réponse du LLM.
+
+Il effectue ensuite les étapes suivantes :
+
+1. lecture des variables ;
+2. lecture des domaines ;
+3. lecture de l’état initial ;
+4. lecture de l’état final ;
+5. lecture des transitions ;
+6. lecture de la solution optimale ;
+7. vérification que la solution optimale utilise bien des transitions présentes dans la table ;
+8. génération du fichier XML ;
+9. génération du fichier DOT ;
+10. génération de l’image PNG.
+
+Le fichier DOT généré contient directement le graphe complet avec la solution optimale mise en évidence. Les arcs de la solution sont en rouge, tandis que les autres arcs restent noirs.
+
+La chaîne automatique est donc :
+
+Prompt
+-> sortie LLM
+-> extraction des transitions
+-> génération XML
+-> génération DOT
+-> génération PNG avec solution optimale en rouge
+
+Cette partie montre que les prompts peuvent être utilisés pour produire une table de transitions exploitable par le reste du projet.
+
+
+13. Difficultés rencontrées
+
+Plusieurs difficultés ont été rencontrées pendant le projet.
+
+La première difficulté concernait la convention utilisée pour représenter les rives. Pour éviter les incohérences, la convention suivante a été utilisée dans les problèmes de traversée :
+
+0 = rive de départ
+1 = rive d’arrivée
+
+Une autre difficulté concernait la taille des graphes. Certains problèmes, comme Die Hard ou Missionnaires-Cannibales, peuvent produire des graphes assez denses. Pour éviter de générer des états inutiles, les générateurs ne conservent que les états atteignables depuis l’état initial.
+
+La partie LLM a aussi nécessité une vérification. Les premières sorties du LLM pouvaient contenir des transitions invalides. Les prompts ont donc été renforcés avec des règles de validation plus strictes. Le script d’automatisation vérifie aussi que la solution optimale utilise uniquement des transitions présentes dans la table de transitions.
+
+
+14. Conclusion
+
+Ce projet a permis de modéliser plusieurs problèmes classiques sous forme de graphes d’états.
+
+Pour chaque problème, les états, les contraintes et les transitions ont été définis. Des générateurs Python permettent de créer les fichiers XML de transitions. Les graphes DOT permettent ensuite de visualiser l’espace d’états.
+
+Les scripts fournis permettent :
+
+- de convertir XML vers DOT ;
+- de convertir DOT vers XML ;
+- d’afficher une solution dans un graphe ;
+- de traiter une sortie LLM pour générer automatiquement un XML, un DOT et une image du graphe avec une solution optimale.
+
+Les trois problèmes principaux ont été traités, et un exemple supplémentaire a été ajouté pour tester la généricité de l’approche.
+
+Le projet respecte donc les objectifs demandés : modélisation par graphes d’états, génération des transitions, visualisation des graphes, affichage des solutions, prompts LLM et automatisation du traitement.
