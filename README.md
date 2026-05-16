@@ -1,18 +1,11 @@
-````markdown
 # Projet IA — Résolution de problèmes par graphes d'états
 
 Projet réalisé dans le cadre du cours **Concepts d'IA**.
 
-L'objectif du projet est de modéliser plusieurs problèmes classiques sous forme de **graphes d'états**.  
+Ce projet consiste à modéliser plusieurs problèmes sous forme de **graphes d'états**.  
 Un état est représenté par un nœud, une transition valide par un arc, et une solution correspond à un chemin entre l'état initial et l'état final.
 
-Le projet contient des scripts permettant de :
-
-- générer des fichiers XML décrivant les transitions ;
-- convertir un fichier XML en graphe DOT ;
-- convertir un graphe DOT en fichier XML ;
-- afficher une solution dans un graphe en colorant le chemin solution ;
-- exploiter une sortie de LLM pour générer automatiquement un XML, un DOT et une image du graphe avec une solution mise en évidence.
+Le projet contient aussi des scripts permettant de générer des fichiers XML, de convertir XML ↔ DOT, et d'afficher une solution directement dans un graphe.
 
 ---
 
@@ -20,22 +13,22 @@ Le projet contient des scripts permettant de :
 
 ### 1. Loup-Chèvre-Salade
 
-Dossier : `loup_chevre_salade/`
+Dossier :
 
-Variables utilisées :
+```text
+loup_chevre_salade/
+```
+
+Variables :
 
 ```text
 F L C S
-````
-
-Avec :
-
-```text
-F = fermier / bateau
-L = loup
-C = chèvre
-S = salade
 ```
+
+- `F` : fermier / bateau
+- `L` : loup
+- `C` : chèvre
+- `S` : salade
 
 Convention :
 
@@ -60,20 +53,20 @@ Convention :
 
 ### 2. Seaux de Die Hard
 
-Dossier : `dieHard/`
+Dossier :
 
-Variables utilisées :
+```text
+dieHard/
+```
+
+Variables :
 
 ```text
 S3 S5
 ```
 
-Avec :
-
-```text
-S3 = quantité dans le seau de 3 litres
-S5 = quantité dans le seau de 5 litres
-```
+- `S3` : quantité d'eau dans le seau de 3 litres
+- `S5` : quantité d'eau dans le seau de 5 litres
 
 État initial :
 
@@ -87,28 +80,28 @@ S5 = quantité dans le seau de 5 litres
 34
 ```
 
-L'objectif réel est d'obtenir 4 litres dans le seau de 5 litres.
+L'objectif réel est d'obtenir 4 litres dans le seau de 5 litres.  
 L'état `34` vérifie cette condition car `S5 = 4`.
 
 ---
 
 ### 3. Missionnaires et Cannibales
 
-Dossier : `missionnaires_cannibales/`
+Dossier :
 
-Variables utilisées :
+```text
+missionnaires_cannibales/
+```
+
+Variables :
 
 ```text
 M C B
 ```
 
-Avec :
-
-```text
-M = nombre de missionnaires arrivés sur la rive d'arrivée
-C = nombre de cannibales arrivés sur la rive d'arrivée
-B = position du bateau
-```
+- `M` : nombre de missionnaires arrivés sur la rive d'arrivée
+- `C` : nombre de cannibales arrivés sur la rive d'arrivée
+- `B` : position du bateau
 
 État initial :
 
@@ -126,9 +119,13 @@ B = position du bateau
 
 ### 4. Maris jaloux
 
-Dossier : `maris_jaloux/`
+Dossier :
 
-Ce problème n'est pas un problème principal du sujet, mais il est utilisé comme exemple supplémentaire afin de tester les scripts génériques de génération XML, conversion DOT et affichage de solutions.
+```text
+maris_jaloux/
+```
+
+Ce problème est utilisé comme exemple supplémentaire pour tester les scripts génériques du projet.
 
 ---
 
@@ -187,9 +184,9 @@ projet-ia/
 
 Le projet utilise :
 
-* Python 3 ;
-* Graphviz ;
-* Java uniquement si l'on souhaite exécuter le solveur fourni par l'enseignant.
+- Python 3
+- Graphviz
+- Java seulement pour utiliser le solveur fourni par l'enseignant
 
 Installation de Graphviz sous Linux :
 
@@ -206,15 +203,23 @@ dot -V
 
 ---
 
-## Générer un graphe DOT depuis un XML
+## Scripts principaux
 
-Script utilisé :
+### Convertir XML vers DOT
+
+Script :
 
 ```text
 src/xml_to_dot.py
 ```
 
-Exemple avec Loup-Chèvre-Salade :
+Commande générale :
+
+```bash
+python3 src/xml_to_dot.py input.xml output.dot
+```
+
+Exemple :
 
 ```bash
 python3 src/xml_to_dot.py \
@@ -222,22 +227,20 @@ python3 src/xml_to_dot.py \
   loup_chevre_salade/dot/loup_chevre_salade.dot
 ```
 
-Générer ensuite l'image PNG :
-
-```bash
-dot -Tpng \
-  loup_chevre_salade/dot/loup_chevre_salade.dot \
-  -o loup_chevre_salade/graphs/loup_chevre_salade.png
-```
-
 ---
 
-## Générer un XML depuis un DOT
+### Convertir DOT vers XML
 
-Script utilisé :
+Script :
 
 ```text
 src/dot_to_xml.py
+```
+
+Commande générale :
+
+```bash
+python3 src/dot_to_xml.py input.dot output.xml INITIAL FINAL
 ```
 
 Exemple :
@@ -250,25 +253,47 @@ python3 src/dot_to_xml.py \
   1111
 ```
 
-Les deux derniers paramètres correspondent à l'état initial et à l'état final.
+---
+
+### Générer une image depuis un DOT
+
+Commande générale :
+
+```bash
+dot -Tpng input.dot -o output.png
+```
+
+Exemple :
+
+```bash
+dot -Tpng \
+  loup_chevre_salade/dot/loup_chevre_salade.dot \
+  -o loup_chevre_salade/graphs/loup_chevre_salade.png
+```
 
 ---
 
-## Afficher une solution dans un graphe
+### Afficher une solution dans un graphe
 
-Script utilisé :
+Script :
 
 ```text
 src/highlight_solution.py
 ```
 
-Ce script prend un graphe DOT complet et produit un nouveau graphe dans lequel :
+Ce script prend un graphe DOT complet et génère un nouveau graphe où :
 
-* les arcs hors solution restent noirs ;
-* les arcs de la solution sont rouges ;
-* le graphe complet reste visible.
+- les arcs hors solution restent noirs ;
+- les arcs de la solution sont rouges ;
+- le graphe complet reste visible.
 
-Exemple pour Loup-Chèvre-Salade :
+Commande générale :
+
+```bash
+python3 src/highlight_solution.py input.dot output_solution.dot "etat1 -> etat2 -> etat3"
+```
+
+Exemple :
 
 ```bash
 python3 src/highlight_solution.py \
@@ -277,7 +302,7 @@ python3 src/highlight_solution.py \
   "0000 -> 1010 -> 0010 -> 1110 -> 0100 -> 1101 -> 0101 -> 1111"
 ```
 
-Génération de l'image :
+Puis générer l'image :
 
 ```bash
 dot -Tpng \
@@ -291,7 +316,7 @@ dot -Tpng \
 
 Le dossier `Prompts/` contient les prompts utilisés pour demander à un LLM de générer une table de transitions.
 
-Le LLM doit produire une réponse structurée sous la forme suivante :
+Le LLM doit produire une sortie structurée sous cette forme :
 
 ```text
 VARIABLES:
@@ -313,20 +338,26 @@ OPTIMAL_SOLUTION:
 ...
 ```
 
-La sortie du LLM est sauvegardée dans un fichier texte dans le dossier `llm_outputs/`.
+La réponse du LLM est sauvegardée dans le dossier `llm_outputs/`.
 
-Le script suivant lit cette sortie :
+Le script :
 
 ```text
 src/llm_output_to_xml_dot.py
 ```
 
-Il génère automatiquement :
+lit cette réponse et génère automatiquement :
 
-* le fichier XML ;
-* le fichier DOT ;
-* l'image PNG ;
-* le graphe contient directement la solution optimale en rouge.
+- un fichier XML ;
+- un fichier DOT ;
+- une image PNG ;
+- un graphe contenant directement la solution optimale en rouge.
+
+Commande générale :
+
+```bash
+python3 src/llm_output_to_xml_dot.py input_llm.txt output.xml output.dot output.png
+```
 
 Exemple avec Loup-Chèvre-Salade :
 
@@ -364,13 +395,9 @@ python3 src/llm_output_to_xml_dot.py \
 
 Le fichier `.jar` fourni par l'enseignant n'est pas inclus dans ce dépôt, conformément aux consignes du projet.
 
-Si le fichier est disponible localement, il peut être placé temporairement dans un dossier local, par exemple :
+S'il est disponible localement, il peut être placé temporairement dans un dossier `tools/`.
 
-```text
-tools/
-```
-
-Exemple d'exécution locale :
+Exemple :
 
 ```bash
 java -jar tools/TalosExample.jar loup_chevre_salade/xml/loup_chevre_salade.xml
@@ -444,7 +471,7 @@ __pycache__/
 tools/
 ```
 
-Ils sont exclus afin de respecter les consignes du projet, qui demandent de ne fournir que les codes sources, les fichiers XML, les fichiers DOT, les prompts, le README et le rapport explicatif.
+Ils sont exclus afin de respecter les consignes du projet.
 
 ---
 
@@ -484,11 +511,4 @@ python3 src/llm_output_to_xml_dot.py input_llm.txt output.xml output.dot output.
 
 ## Auteur
 
-Projet réalisé par :
-
-```text
-Samy Saffarbatti
-```
-
-```
-```
+Projet réalisé par **Samy Saffarbatti**.
