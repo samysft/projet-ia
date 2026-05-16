@@ -1,0 +1,124 @@
+Utilise le prompt générique suivant :
+
+Tu es un assistant spécialisé en résolution de problèmes par graphes d’états.
+
+À partir de la description d’un problème, ton objectif est de construire une table de transitions utilisable pour un solveur de graphe d’états.
+
+Tu dois identifier :
+1. les variables d’un état ;
+2. le domaine de chaque variable ;
+3. l’état initial ;
+4. l’état final ;
+5. les contraintes de validité des états ;
+6. les actions possibles ;
+7. toutes les transitions valides.
+
+Un état doit être représenté comme une suite de valeurs dans l’ordre des variables.
+
+Une transition doit être écrite sous la forme :
+
+ETAT_SOURCE -> ETAT_CIBLE
+
+Contraintes de sortie :
+- retourne uniquement une sortie structurée ;
+- n’ajoute pas d’explication longue ;
+- ne donne pas de code ;
+- ne donne pas de texte inutile ;
+- vérifie que chaque transition respecte les contraintes du problème ;
+- vérifie que les états sources et cibles sont valides.
+
+Format attendu :
+
+VARIABLES:
+...
+
+DOMAINES:
+...
+
+INITIAL:
+...
+
+FINAL:
+...
+
+CONTRAINTES:
+...
+
+ACTIONS:
+...
+
+TRANSITIONS:
+etat1 -> etat2
+etat2 -> etat3
+...
+
+Problème :
+
+Deux couples mariés doivent traverser une rivière avec un bateau pouvant transporter une ou deux personnes. Aucune femme ne peut être en présence d’un autre homme si son mari n’est pas présent sur la même rive.
+
+Modélisation imposée :
+
+VARIABLES:
+H1 W1 H2 W2 B
+
+H1 = mari du premier couple
+W1 = femme du premier couple
+H2 = mari du deuxième couple
+W2 = femme du deuxième couple
+B = bateau
+
+DOMAINES:
+Chaque variable appartient à {0,1}
+
+CONVENTION:
+0 = rive de départ
+1 = rive d’arrivée
+
+INITIAL:
+00000
+
+FINAL:
+11111
+
+ACTIONS:
+Le bateau transporte une ou deux personnes.
+Les personnes transportées doivent être du même côté que le bateau.
+Le bateau ne traverse jamais vide.
+
+CONTRAINTES:
+W1 ne peut pas être avec H2 si H1 n’est pas présent.
+W2 ne peut pas être avec H1 si H2 n’est pas présent.
+
+Génère toutes les transitions valides.
+
+IMPORTANT :
+Ta réponse doit respecter exactement ce format :
+
+VARIABLES:
+...
+
+DOMAINS:
+Variable1: valeurs
+Variable2: valeurs
+
+INITIAL:
+...
+
+FINAL:
+...
+
+TRANSITIONS:
+etat_source -> etat_cible
+etat_source -> etat_cible
+
+Règles strictes :
+- Ne mets pas d’accolades.
+- Ne mets pas de virgules.
+- Ne mets pas de Markdown.
+- Ne mets pas de commentaires.
+- Ne mets aucun texte avant VARIABLES.
+- Ne mets aucun texte après la dernière transition.
+- Pour les domaines, écris uniquement les valeurs séparées par des espaces.
+- Exemple correct : F: 0 1
+- Exemple interdit : F: {0,1}
+- Exemple interdit : F: 0,1

@@ -1,0 +1,5 @@
+Le problème est modélisé avec quatre variables : F, L, C et S. La valeur 0 représente la rive 
+de départ, et la valeur 1 représente la rive d’arrivée. L’état initial est 0000 et l’état final
+est 1111. Une transition est valide si le fermier 
+traverse seul ou avec un élément situé sur la même rive que lui, et si l’état obtenu ne 
+laisse jamais le loup seul avec la chèvre, ni la chèvre seule avec la salade.

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+
+# Java / executables
+*.jar
+*.class
+*.exe
+
+# Local tools
+tools/
+
+# OS / editor
+.DS_Store
+.vscode/
+

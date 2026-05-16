@@ -1,0 +1,83 @@
+Tu es un assistant spécialisé en résolution de problèmes par graphes d’états.
+
+Génère une table de transitions valide pour le problème suivant.
+
+Un fermier doit faire traverser une rivière à un loup, une chèvre et une salade. Le bateau peut transporter le fermier seul ou le fermier avec un seul élément. Le loup ne doit jamais rester seul avec la chèvre sans le fermier. La chèvre ne doit jamais rester seule avec la salade sans le fermier.
+
+VARIABLES:
+F L C S
+
+F = fermier et bateau
+L = loup
+C = chèvre
+S = salade
+
+DOMAINS:
+F: 0 1
+L: 0 1
+C: 0 1
+S: 0 1
+
+CONVENTION:
+0 = rive de départ
+1 = rive d’arrivée
+
+INITIAL:
+0000
+
+FINAL:
+1111
+
+Actions autorisées :
+- Le fermier traverse seul.
+- Le fermier traverse avec le loup si le loup est du même côté que lui.
+- Le fermier traverse avec la chèvre si la chèvre est du même côté que lui.
+- Le fermier traverse avec la salade si la salade est du même côté que lui.
+
+Contraintes :
+- Le loup et la chèvre ne doivent jamais être ensemble sans le fermier.
+- La chèvre et la salade ne doivent jamais être ensemble sans le fermier.
+
+Règles de validation obligatoires :
+- Une transition est valide seulement si F change de côté.
+- Au maximum un objet parmi L, C, S peut changer de côté avec F.
+- Si un objet change de côté, il doit être du même côté que F dans l’état source.
+- L, C et S ne peuvent jamais changer de côté sans F.
+- Un état est invalide si L = C et F != C.
+- Un état est invalide si C = S et F != C.
+- L’état source et l’état cible doivent être valides.
+- Ne crée pas de transition directe vers 1111 sauf si elle respecte les règles de déplacement.
+- Ne crée pas de transition impossible.
+- Avant de répondre, vérifie chaque transition une par une.
+
+Format obligatoire :
+
+VARIABLES:
+F L C S
+
+DOMAINS:
+F: 0 1
+L: 0 1
+C: 0 1
+S: 0 1
+
+INITIAL:
+0000
+
+FINAL:
+1111
+
+TRANSITIONS:
+etat_source -> etat_cible
+
+OPTIMAL_SOLUTION:
+etat_initial -> ... -> etat_final
+
+Règles de sortie :
+- Ne mets aucun texte avant VARIABLES.
+- Ne mets aucun texte après OPTIMAL_SOLUTION.
+- Ne mets pas de Markdown.
+- Ne mets pas d’accolades.
+- Ne mets pas de virgules.
+- OPTIMAL_SOLUTION doit utiliser uniquement des transitions présentes dans TRANSITIONS.
+- OPTIMAL_SOLUTION doit être une solution avec le plus petit nombre de transitions possible.

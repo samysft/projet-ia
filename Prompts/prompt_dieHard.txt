@@ -1,0 +1,71 @@
+Tu es un assistant spécialisé en résolution de problèmes par graphes d’états.
+
+Génère une table de transitions valide pour le problème suivant.
+
+On dispose d’un seau de 3 litres et d’un seau de 5 litres. On peut remplir un seau, vider un seau, ou verser le contenu d’un seau dans l’autre jusqu’à ce que le premier soit vide ou que le second soit plein. L’objectif est d’obtenir exactement 4 litres dans le seau de 5 litres.
+
+VARIABLES:
+S3 S5
+
+S3 = quantité d’eau dans le seau de 3 litres
+S5 = quantité d’eau dans le seau de 5 litres
+
+DOMAINS:
+S3: 0 1 2 3
+S5: 0 1 2 3 4 5
+
+INITIAL:
+00
+
+FINAL:
+34
+
+Remarque :
+L’objectif réel est S5 = 4. Comme le solveur demande un état final précis, on choisit l’état final 34, qui vérifie bien S5 = 4.
+
+Actions autorisées :
+- Remplir S3 : S3 devient 3.
+- Remplir S5 : S5 devient 5.
+- Vider S3 : S3 devient 0.
+- Vider S5 : S5 devient 0.
+- Verser S3 dans S5 jusqu’à ce que S3 soit vide ou que S5 soit plein.
+- Verser S5 dans S3 jusqu’à ce que S5 soit vide ou que S3 soit plein.
+
+Règles de validation obligatoires :
+- S3 doit toujours être entre 0 et 3.
+- S5 doit toujours être entre 0 et 5.
+- Une transition doit correspondre à exactement une action autorisée.
+- Ne crée pas de transition où les quantités changent sans respecter une action.
+- Ne crée pas de transition inutile d’un état vers lui-même.
+- Génère uniquement les transitions atteignables depuis 00.
+- Avant de répondre, vérifie chaque transition une par une.
+
+Format obligatoire :
+
+VARIABLES:
+S3 S5
+
+DOMAINS:
+S3: 0 1 2 3
+S5: 0 1 2 3 4 5
+
+INITIAL:
+00
+
+FINAL:
+34
+
+TRANSITIONS:
+etat_source -> etat_cible
+
+OPTIMAL_SOLUTION:
+etat_initial -> ... -> etat_final
+
+Règles de sortie :
+- Ne mets aucun texte avant VARIABLES.
+- Ne mets aucun texte après OPTIMAL_SOLUTION.
+- Ne mets pas de Markdown.
+- Ne mets pas d’accolades.
+- Ne mets pas de virgules.
+- OPTIMAL_SOLUTION doit utiliser uniquement des transitions présentes dans TRANSITIONS.
+- OPTIMAL_SOLUTION doit être une solution avec le plus petit nombre de transitions possible.

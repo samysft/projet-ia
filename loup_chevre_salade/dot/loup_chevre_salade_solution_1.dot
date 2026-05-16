@@ -1,0 +1,36 @@
+digraph MarisJaloux {
+  rankdir=LR;
+  node [shape=circle];
+
+  "0000" [label="0000"];
+  "0001" [label="0001"];
+  "0010" [label="0010"];
+  "0100" [label="0100"];
+  "0101" [label="0101"];
+  "1010" [label="1010"];
+  "1011" [label="1011"];
+  "1101" [label="1101"];
+  "1110" [label="1110"];
+  "1111" [label="1111"];
+
+  "0000" -> "1010" [color=red, penwidth=4];
+  "0001" -> "1101" [color=black, penwidth=1];
+  "0001" -> "1011" [color=black, penwidth=1];
+  "0010" -> "1010" [color=black, penwidth=1];
+  "0010" -> "1110" [color=red, penwidth=4];
+  "0010" -> "1011" [color=black, penwidth=1];
+  "0100" -> "1110" [color=black, penwidth=1];
+  "0100" -> "1101" [color=red, penwidth=4];
+  "0101" -> "1101" [color=black, penwidth=1];
+  "0101" -> "1111" [color=red, penwidth=4];
+  "1010" -> "0010" [color=red, penwidth=4];
+  "1010" -> "0000" [color=black, penwidth=1];
+  "1011" -> "0001" [color=black, penwidth=1];
+  "1011" -> "0010" [color=black, penwidth=1];
+  "1101" -> "0101" [color=red, penwidth=4];
+  "1101" -> "0001" [color=black, penwidth=1];
+  "1101" -> "0100" [color=black, penwidth=1];
+  "1110" -> "0010" [color=black, penwidth=1];
+  "1110" -> "0100" [color=red, penwidth=4];
+  "1111" -> "0101" [color=black, penwidth=1];
+}

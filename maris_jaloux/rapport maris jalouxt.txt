@@ -1,0 +1,48 @@
+Rapport — Maris jaloux
+
+Le problème des maris jaloux est modélisé comme un graphe d’états. Deux couples doivent traverser une rivière avec un bateau pouvant transporter une ou deux personnes. La contrainte est qu’aucune femme ne doit se retrouver avec un autre homme si son mari n’est pas présent sur la même rive.
+
+Un état est représenté par cinq variables : H1, W1, H2, W2 et B. H1 et H2 représentent les deux maris, W1 et W2 les deux femmes, et B représente la position du bateau.
+
+La convention utilisée est : 0 signifie rive de départ, et 1 signifie rive d’arrivée. L’état initial est donc 00000, où tout le monde est sur la rive de départ. L’état final est 11111, où tout le monde est sur la rive d’arrivée.
+
+Une transition est autorisée si le bateau change de rive avec une ou deux personnes, si les personnes transportées sont du même côté que le bateau, et si l’état obtenu respecte la contrainte des maris jaloux.
+
+Le générateur Python crée automatiquement tous les états valides, puis toutes les transitions possibles. Ces transitions sont écrites dans le fichier XML `maris_jaloux.xml`. Chaque ligne de transition contient dix valeurs : les cinq premières décrivent l’état courant, et les cinq dernières décrivent l’état suivant.
+
+Le fichier XML est ensuite converti en fichier DOT avec le script `xml_to_dot.py`. Le fichier `maris_jaloux.dot` représente le graphe complet, avec tous les états valides et toutes les transitions possibles.
+
+Pour afficher une solution, le script `highlight_solution.py` génère un nouveau fichier DOT. Le graphe complet est conservé : les arcs hors solution restent noirs, et les arcs de la solution sont colorés en rouge. Chaque solution est donc représentée dans un graphe séparé.
+
+Exemple de solution :
+
+00000 -> 01011 -> 00010 -> 10111 -> 00110 -> 11111
+
+Guide d’exécution
+
+Générer le fichier XML :
+
+python3 src./maris_jaloux_xml_generator.py
+
+
+Générer le graphe DOT complet :
+
+python3 src./xml_to_dot.py src./maris_jaloux.xml maris_jaloux.dot
+
+
+Générer l’image du graphe complet :
+
+dot -Tpng dot/maris_jaloux.dot -o graphs/maris_jaloux.png
+
+
+Générer un graphe pour une solution :
+
+python3 src./highlight_solution.py dot/maris_jaloux.dot dot/maris_jaloux_solution_1.dot "00000 -> 01011 -> 00010 -> 10111 -> 00110 -> 11111"
+
+
+Générer l’image de cette solution :
+
+dot -Tpng dot/maris_jaloux_solution_1.dot -o graphs/maris_jaloux_solution_1.png
+
+
+Les fichiers principaux pour ce problème sont : `maris_jaloux_xml_generator.py`, `maris_jaloux.xml`, `maris_jaloux.dot`, les fichiers `maris_jaloux_solution_X.dot`, les images générées, et `maris_jaloux_solutions.txt`.

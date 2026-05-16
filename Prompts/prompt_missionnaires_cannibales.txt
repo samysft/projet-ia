@@ -1,0 +1,86 @@
+Tu es un assistant spécialisé en résolution de problèmes par graphes d’états.
+
+Génère une table de transitions valide pour le problème suivant.
+
+Sur une rive se trouvent 5 missionnaires et 5 cannibales. Un bateau peut transporter au maximum 3 personnes. Le bateau ne peut pas traverser vide. Si, à un moment donné, les cannibales sont plus nombreux que les missionnaires sur une rive ou dans le bateau, les missionnaires sont dévorés. L’objectif est de faire traverser tout le monde en sécurité.
+
+VARIABLES:
+M C B
+
+M = nombre de missionnaires arrivés sur la rive d’arrivée
+C = nombre de cannibales arrivés sur la rive d’arrivée
+B = position du bateau
+
+DOMAINS:
+M: 0 1 2 3 4 5
+C: 0 1 2 3 4 5
+B: 0 1
+
+CONVENTION:
+B = 0 signifie bateau sur la rive de départ.
+B = 1 signifie bateau sur la rive d’arrivée.
+
+INITIAL:
+000
+
+FINAL:
+551
+
+Actions autorisées :
+Le bateau transporte dm missionnaires et dc cannibales.
+Il faut que 1 <= dm + dc <= 3.
+Le bateau ne traverse jamais vide.
+Si dm > 0, alors dm >= dc.
+Si B = 0, le bateau va de la rive de départ vers la rive d’arrivée.
+Si B = 1, le bateau revient de la rive d’arrivée vers la rive de départ.
+
+Règles de validation des états :
+Pour un état M C B :
+- Rive d’arrivée : M missionnaires et C cannibales.
+- Rive de départ : 5-M missionnaires et 5-C cannibales.
+- Sur chaque rive, s’il y a au moins un missionnaire, alors le nombre de cannibales ne doit pas dépasser le nombre de missionnaires.
+- Une rive est valide si le nombre de missionnaires est égal à 0 ou si le nombre de missionnaires est supérieur ou égal au nombre de cannibales.
+
+Règles de validation obligatoires :
+- M doit être entre 0 et 5.
+- C doit être entre 0 et 5.
+- B doit être 0 ou 1.
+- Chaque transition doit changer B.
+- Chaque transition doit transporter entre 1 et 3 personnes.
+- Le bateau ne peut pas transporter plus de personnes qu’il n’y en a sur sa rive de départ.
+- Le contenu du bateau doit être valide : si dm > 0 alors dm >= dc.
+- L’état source et l’état cible doivent être valides.
+- Génère uniquement les transitions atteignables depuis 000.
+- Ne crée pas de transition impossible.
+- Avant de répondre, vérifie chaque transition une par une.
+
+Format obligatoire :
+
+VARIABLES:
+M C B
+
+DOMAINS:
+M: 0 1 2 3 4 5
+C: 0 1 2 3 4 5
+B: 0 1
+
+INITIAL:
+000
+
+FINAL:
+551
+
+TRANSITIONS:
+etat_source -> etat_cible
+
+OPTIMAL_SOLUTION:
+etat_initial -> ... -> etat_final
+
+Règles de sortie :
+- Ne mets aucun texte avant VARIABLES.
+- Ne mets aucun texte après OPTIMAL_SOLUTION.
+- Ne mets pas de Markdown.
+- Ne mets pas d’accolades.
+- Ne mets pas de virgules.
+- OPTIMAL_SOLUTION doit utiliser uniquement des transitions présentes dans TRANSITIONS.
+- OPTIMAL_SOLUTION doit être une solution avec le plus petit nombre de transitions possible.
