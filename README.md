@@ -1,5 +1,3 @@
-Copy-paste this into `README.md`:
-
 ````markdown
 # Projet IA — Résolution de problèmes par graphes d'états
 
